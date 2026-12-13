@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>橘子小院 · 猫猫让一让</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden}body{display:grid;place-items:center;background-color:#f5eddb;background-image:linear-gradient(90deg,#d6c7a31a 50%,transparent 50%),linear-gradient(#d6c7a31a 50%,transparent 50%);background-size:48px 48px}main{position:relative;width:min(100vw,56.25vh);height:min(100vh,177.7778vw);overflow:hidden;border-radius:20px;box-shadow:0 12px 48px #78644326}canvas{display:block;width:100%;height:100%;touch-action:none}#error{position:absolute;inset:40% 12%;text-align:center;color:#502a1c;font:18px sans-serif}@media(max-width:480px){main{border-radius:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<main><canvas id="game" aria-label="橘子小院，点击小猫沿箭头出发"></canvas><div id="error" hidden></div></main>
+<script src="life.js"></script>
+<script src="garden.js"></script>
+<script src="orchard.js"></script>
+<script>
+'use strict';
+const screen = document.getElementById('game');
+const garden = document.createElement('canvas');
+const drawGarden = paintOrchard(garden);
+const cats = new Image();
+let game, frame, elapsed = 0, previous;
+function resize() { game.resize(screen.clientWidth, screen.clientHeight, devicePixelRatio || 1, 0, 0); }
+function tick(time) {
+  if (previous !== undefined) elapsed += Math.max(0, time - previous) / 1000;
+  previous = time;
+  game.draw(elapsed);
+  frame = requestAnimationFrame(tick);
+}
+window.addEventListener('resize', () => { if (game) resize(); });
+let primaryPointer;
+function cancelDrag(){primaryPointer=undefined;if(game)game.pointerCancel();}
+window.addEventListener('blur',cancelDrag);
+screen.addEventListener('pointerdown', event => {
+  if (!game||primaryPointer!==undefined||!event.isPrimary) return;
+  primaryPointer=event.pointerId;
+  const bounds = screen.getBoundingClientRect();
+  screen.setPointerCapture(event.pointerId); game.pointerDown(event.clientX - bounds.left, event.clientY - bounds.top);
+});
+screen.addEventListener('pointermove', event => {if(game&&event.pointerId===primaryPointer){const b=screen.getBoundingClientRect();game.pointerMove(event.clientX-b.left,event.clientY-b.top);}});
+screen.addEventListener('pointerup', event => {if(game&&event.pointerId===primaryPointer){primaryPointer=undefined;const b=screen.getBoundingClientRect();game.pointerUp(event.clientX-b.left,event.clientY-b.top);}});
+screen.addEventListener('pointercancel', cancelDrag);
+document.addEventListener('visibilitychange' , () => {
+  cancelDrag();
+  cancelAnimationFrame(frame);
+  previous = undefined;
+  if (game && !document.hidden) frame = requestAnimationFrame(tick);
+});
+cats.onload = () => {
+  game = createOrchard(screen, drawGarden, cats);
+  resize();
+  game.draw(elapsed);
+  if (!document.hidden) frame = requestAnimationFrame(tick);
+};
+cats.onerror = () => {
+  const error = document.getElementById('error');
+  error.textContent = '小猫图片加载失败，请将 cats.png 与本页面放在同一目录。';
+  error.hidden = false;
+};
+cats.src = 'cats.png';
+</script>
+</body>
+</html>

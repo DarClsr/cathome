@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>橘子小院 · 小屋转台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f1df;color:#563f2e;font:16px system-ui;text-align:center}main{max-width:900px;margin:5vh auto;padding:16px}h1{font-size:26px}section,footer{display:flex;gap:14px;justify-content:center}article{width:49%;background:#fffcf2;border-radius:22px;overflow:hidden;box-shadow:0 4px #e6dcc3}canvas{display:block;width:100%;image-rendering:pixelated;background:linear-gradient(#a8d9e2,#e6efcc 48%,#c4da8a 48%,#a5c66f)}#model{touch-action:none;cursor:grab}h3{margin:13px;font-size:16px}button,a{font:inherit;color:inherit;background:#ffe1a0;border:0;border-radius:14px;padding:10px 15px;text-decoration:none;cursor:pointer}button:first-child{background:#416849;color:white}footer{flex-wrap:wrap;gap:8px}p{font-size:14px;color:#77634e}@media(max-width:550px){main{margin:0 auto;padding:10px}section{flex-direction:column-reverse;align-items:center}article{width:100%;max-width:340px}article:first-child{width:58%}h3{margin:6px}footer{position:sticky;bottom:0;background:#f7f1df;padding:8px 0}button,a{padding:9px;font-size:14px}}
+</style><main><h1>橘子小院 · 小屋转台</h1>
+<section><article><canvas id="flat" width="400" height="360"></canvas><h3>现版 · 正面贴图</h3></article>
+<article><canvas id="model" width="400" height="360"></canvas><h3>新版 · 体素堆叠</h3></article></section>
+<p>左右拖动体素小屋，观察屋檐、花箱和侧墙</p>
+<footer><button id="spin">暂停旋转</button><button data-angle="0">正面</button><button data-angle="35">斜侧</button><button data-angle="90">侧面</button><button data-angle="180">背面</button><a href="orange.vox" download>下载 .vox</a></footer></main>
+<script>
+const atlas=new Image(),old=new Image(),canvas=document.querySelector('#model'),spin=document.querySelector('#spin');
+let angle=35,running=true,drag=null,last=0;
+function ground(el){
+ const c=el.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,400,360);
+ c.fillStyle='#71994f';for(let i=0;i<60;i++)c.fillRect(i*151%400,180+i*47%180,4,2);
+ c.fillStyle='#4a6b364d';c.beginPath();c.ellipse(213,257,141,56,0,0,7);c.fill();return c;
+}
+old.onload=()=>ground(document.querySelector('#flat')).drawImage(old,0,0,old.width/2,old.height,75,25,250,245);
+old.src='../ring/terrain/cottage-tree.png';
+function paint(){
+ const c=ground(canvas),a=angle*Math.PI/180,s=Math.sin(a),k=Math.cos(a);
+ for(let z=0;z<62;z++){
+   c.setTransform(3.7*k,2.07*s,-3.7*s,2.07*k,200,249-z*3);
+   for(let i=0;i<3;i++){
+     c.drawImage(atlas,z*72,0,72,72,-36,-36,72,72);
+     c.translate(-s/2.07,-k/2.07);
+   }
+ }
+ c.resetTransform();
+}
+function frame(t){
+ if(running){angle+=Math.min(50,t-last)*.016;paint()}
+ last=t;requestAnimationFrame(frame);
+}
+atlas.onload=()=>{if(atlas.width!==72*62||atlas.height!==72)throw Error('图集尺寸不匹配');paint();requestAnimationFrame(frame)};
+atlas.src='layers.png';
+function play(on){running=on;spin.textContent=on?'暂停旋转':'自动旋转'}
+spin.onclick=()=>play(!running);
+document.querySelectorAll('[data-angle]').forEach(b=>b.onclick=()=>{play(false);angle=Number(b.dataset.angle);paint()});
+canvas.onpointerdown=e=>{play(false);canvas.setPointerCapture(e.pointerId);drag=e.clientX};
+canvas.onpointermove=e=>{if(drag!==null){angle-=(e.clientX-drag)*.7;drag=e.clientX;paint()}};
+canvas.onlostpointercapture=()=>drag=null;
+</script></html>

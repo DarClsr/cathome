@@ -1,0 +1,17 @@
+{
+  "appid": "touristappid",
+  "projectname": "MikanOrchard",
+  "description": "猫猫让一让 · 第一关 橘子小院",
+  "compileType": "game",
+  "setting": {
+    "es6": true,
+    "minified": true
+  },
+  "packOptions": {
+    "ignore": [
+      { "type": "file", "value": "index.html" },
+      { "type": "file", "value": "scene.html" },
+      { "type": "file", "value": "README.md" }
+    ]
+  }
+}

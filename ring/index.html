@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>橘子小院 · 回家</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
+        display: grid;
+        place-items: center;
+        background: #f5eddb;
+        background-image:
+          linear-gradient(90deg, #d6c7a31a 50%, transparent 50%),
+          linear-gradient(#d6c7a31a 50%, transparent 50%);
+        background-size: 48px 48px;
+      }
+      main {
+        width: min(100vw, 56.25dvh);
+        height: min(100dvh, 177.7778vw);
+        overflow: hidden;
+        border-radius: 22px;
+        box-shadow: 0 16px 55px #7864432b;
+        position: relative;
+      }
+      canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+      }
+      @media (max-width: 480px) {
+        main {
+          border-radius: 0;
+          box-shadow: none;
+        }
+      }
+      #sound-toggle {
+        position: absolute;
+        top: 1.6%;
+        right: 24%;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 2px solid #e7cc89;
+        border-radius: 11px;
+        background: #fff3ce;
+        color: #805335;
+        font: bold 20px sans-serif;
+        touch-action: manipulation;
+        z-index: 2;
+      }
+      #sound-toggle[aria-pressed="true"] {
+        background: #ddd7b5;
+        color: #847e65;
+      }
+      #sound-toggle:focus-visible {
+        outline: 3px solid #f3a848;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <canvas aria-label="橘子小院回家场景"></canvas
+      ><button
+        id="sound-toggle"
+        type="button"
+        aria-label="静音游戏声音"
+        aria-pressed="false"
+      >
+        ♪
+      </button>
+    </main>
+    <script src="../orchard/life.js"></script>
+    <script src="../orchard/garden.js"></script>
+    <script src="world.js"></script>
+    <script src="effects.js"></script>
+    <script src="levels.js"></script>
+    <script src="idle.js"></script>
+    <script src="home.js"></script>
+    <script src="meadow.js"></script>
+    <script src="demo.js"></script>
+  </body>
+</html>

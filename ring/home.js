@@ -2,7 +2,6 @@
 // Small homecoming moments use the same baked sprite atlas as the playable cats.
 function createCatHome() {
   let seen=0,completeAt=null;
-  const farm=typeof createFarm3D==='function';
   // Two windows, two roof perches and twelve garden spots.
   const garden=[[164,197,6],[268,198,2],[75,206,0],[356,206,0],
     [43,203,6],[389,204,2],[106,207,7],[326,206,1],[139,206,0],
@@ -30,37 +29,6 @@ function createCatHome() {
       ctx.fillStyle='rgba(71,69,40,.16)';ctx.fillRect(x-r,y,r*2,2);
     }
     ctx.save();ctx.imageSmoothingEnabled=false;
-    if(farm && landmark) {
-      for(let i=0;i<Math.min(cats.length,garden.length+4);i++){
-        const cat=cats[i],age=clock-cat.homeAt;
-        const bounce=Math.sin(Math.min(1,age/.38)*Math.PI)*5;
-        const cheer=completeAt===null?0:clock-completeAt-i*.06;
-        const hop=cheer>0&&cheer<1.8?Math.max(0,Math.sin(cheer*9))*7:0;
-        const phase=clock*2.5+i;
-        if(i===0||i===6){
-          const p=landmark(project,i===0?20:51,58,12);
-          ctx.save();ctx.beginPath();ctx.rect(p.x-10,p.y-19,20,20);ctx.clip();
-          sprite(cat,p.x,p.y+8-bounce-hop*.5+Math.sin(phase)*1.4,.47,0,0,0);
-          ctx.restore();
-          continue;
-        }
-        const roof=i===1||i===15;
-        const slot=garden[i<6?i-2:i-3];
-        const p=roof?landmark(project,i===1?19:53,43,43):project(slot[0],slot[1]);
-        const direction=roof?(i===1?6:2):slot[2];
-        shadow(p.x,p.y,9);
-        if(i===2){
-          const ball=project(180+Math.sin(phase)*5,199);
-          ctx.fillStyle='#ae5446';ctx.fillRect(ball.x-4,ball.y-6,8,6);
-          ctx.fillStyle='#fa8875';ctx.fillRect(ball.x-3,ball.y-8,6,7);
-          ctx.fillStyle='#ffe5b0';ctx.fillRect(ball.x-2,ball.y-6,4,2);
-          p.x+=Math.sin(phase)*3;
-        }
-        const row=(cat.coat*8+direction)*3+1+Math.round(look);
-        drawIdleCat(ctx,image,row,p.x,p.y-hop-bounce,.231,cat.i,clock,.03*Math.sin(phase));
-      }
-      return ctx.restore();
-    }
     if(completeAt!==null) {
       const age=clock-completeAt;
       const count=Math.min(6,cats.length);

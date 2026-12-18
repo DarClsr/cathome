@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>橘子小院 · 猫咪能力图鉴</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#513827;background:#fbf5df;font:16px "Microsoft YaHei",sans-serif}
+main{max-width:1050px;margin:auto;padding:24px}
+header,section,.bar{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{margin-bottom:18px}h1,h2,p{margin:0}h1{font-size:27px}h2{font-size:23px}
+small{font-size:14px;color:#75634a}button{font:inherit;cursor:pointer;color:inherit}
+#list{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{background:#fffdf2;border-radius:16px;border:2px solid #e8dbc1;padding:0 0 13px;overflow:hidden;box-shadow:0 3px #eadebf}
+.card:hover,.card.active{border-color:#c86829;box-shadow:0 3px #d88548}
+.card strong{display:block;font-size:18px;margin:9px 0 4px}
+.art{height:158px;background:#e4edca;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.art span{position:relative;display:inline-flex;align-items:center;justify-content:center}
+img{image-rendering:pixelated;pointer-events:none}
+.art img{width:152px;margin-top:2px}
+.art .mini{width:92px;margin-left:-55px;margin-top:45px}
+.art .pair{width:136px;margin:12px -19px 0}
+.art .pair:last-child{transform:scaleX(-1)}
+.art i{font-style:normal;font-weight:bold;position:absolute;left:10px;top:9px;color:#677b4a;font-size:13px}
+dialog{padding:22px;max-width:min(96vw,610px);width:100%;border:2px solid #dbc394;border-radius:22px;background:#fff9e8;color:inherit}
+dialog::backdrop{background:#362c22a0}
+button.action{background:#ffbe60;font-weight:bold;padding:9px 18px;border:1px solid #b26a2f;border-radius:12px;box-shadow:0 2px #b26a2f}
+button.flat{background:transparent;border:1px solid #d4bd94;padding:8px 12px;border-radius:12px}
+#rule{margin:12px 0;min-height:3em;line-height:1.6}
+#board{position:relative;width:100%;aspect-ratio:6/4;background:#c6d89d;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr);border-radius:14px;overflow:hidden}
+.cell{background:#e4efc8;margin:2px;border-radius:6px}
+.cell.path{background:#f8e3a6}
+.piece{position:absolute;display:grid;place-items:center;transition:top .42s,left .42s;pointer-events:none}
+.piece img{position:absolute;width:100%}
+.piece.focus{background:#ffbd4830;border-radius:12px;box-shadow:inset 0 0 0 2px #d4862c}
+.piece b{position:absolute;top:0;left:4%;color:#8b4119;font-size:clamp(13px,3vw,21px);text-shadow:1px 1px white}
+.piece.wall{background:repeating-linear-gradient(45deg,#b7aa8c,#b7aa8c 6px,#cabf9d 6px,#cabf9d 12px);border-radius:8px;box-shadow:inset 0 0 0 3px #988665}
+#note{min-height:3.6em;padding:12px 0;color:#694c32;line-height:1.5}
+footer{margin:16px 0;text-align:center;color:#867258;font-size:14px}
+@media(max-width:720px){main{padding:12px}#list{grid-template-columns:repeat(2,1fr);gap:9px}.art{height:130px}.art img{width:124px}.art .pair{width:110px}.card small{font-size:12px}h1{font-size:21px}header small{font-size:12px}dialog{padding:14px}}
+
+img{aspect-ratio:1;object-fit:cover;object-position:50% var(--coat,0%)}
+.pick{display:grid;grid-template-columns:1fr}
+.pick .card{border-radius:16px 16px 0 0;box-shadow:none;border-bottom:none}
+.swatches{display:flex;align-items:center;justify-content:center;gap:8px;background:#fffdf2;border:2px solid #e8dbc1;border-top:none;border-radius:0 0 16px 16px;padding:0 4px 10px}
+.swatches button{border:2px solid #fffdf2;box-shadow:0 0 0 1px #dccaa9;background:var(--color);width:23px;height:23px;border-radius:50%;padding:0}
+.swatches button[aria-pressed=true]{box-shadow:0 0 0 2px #68412c}
+.swatches small{min-width:44px;text-align:center;font-size:13px}
+@media(max-width:550px){.swatches{gap:5px}.swatches button{width:20px;height:20px}.swatches small{min-width:37px}}
+</style>
+<main>
+<header><h1>橘子小院 · 猫咪能力图鉴</h1><small>点色块换毛色，点猫咪试能力</small></header>
+<div id="list"></div>
+<footer>玩法原型  ·  橙框表示占格，浅黄表示路线。演示不影响游戏进度。</footer>
+</main>
+<dialog id="demo">
+<section><h2 id="title"></h2><button class="flat" id="closeDemo">关闭</button></section>
+<p id="rule"></p><div id="board"></div><p id="note" aria-live="polite"></p>
+<div class="bar"><button class="flat" id="reset">重新演示</button><button class="action" id="play"></button></div>
+</dialog>
+<script src="swatches.js"></script><script src="roles.js"></script>
+</html>

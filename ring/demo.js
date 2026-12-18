@@ -116,6 +116,9 @@
     cols = definition.cols;
     rows = definition.rows;
     layout = definition.dirs;
+    const shapes = RingLevels.shapes(level, layout);
+    const coats = RingLevels.coats(shapes);
+    prepareCatShapes(shapes);
     catScale = Math.min(1, 3 / Math.max(cols - 1, rows - 1));
     minGap = 36 * catScale;
     cats = layout.map((d, i) => ({
@@ -129,7 +132,8 @@
       velocity: 0,
       stepIndex: -1,
       collision: null,
-      coat: [0, 2, 1, 3, 2, 0, 3, 1, 1, 3, 0, 2, 3, 1, 2, 0][i % 16],
+      coat: coats[i],
+      shape: shapes[i],
     }));
     fx.reset();
     home.reset();
@@ -466,7 +470,7 @@
     const q = project(p.x, p.y),
       size =
         catScale *
-        0.8 *
+        (a.shape === 1 || a.shape === 2 ? 0.72 : 0.8) *
         (0.65 + (p.y - 300) * 0.00022) *
         (a.leave !== null
           ? 1 - 0.14 * Math.min(1, Math.max(0, a.distance / a.route.straight))
@@ -549,14 +553,14 @@
       else ctx.scale(1 + squash, 1 - squash);
       ctx.translate(-x, -y);
       if (a.leave === null && !a.collision)
-        drawIdleCat(ctx, image, row, x, y, size, a.i, clock, world.elevation ? breath : 0);
+        drawIdleCat(ctx, image, row, x, y, size, a.i, clock, world.elevation ? breath : 0, a.shape);
       else
-        ctx.drawImage(
+        drawCatFrame(
+          ctx,
           image,
-          f * 84,
-          row * 84,
-          84,
-          84,
+          a.shape,
+          f,
+          row,
           x - 84 * size,
           y - 124 * size * (1 + breath),
           168 * size,

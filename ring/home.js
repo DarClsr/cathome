@@ -22,7 +22,7 @@ function createCatHome() {
       const row=((cat.coat||0)*8+(direction||0))*3+1+Math.round(look||0);
       ctx.save();ctx.translate(x,y);ctx.scale(1+(squash||0),1-(squash||0));
       const width=84*size;
-      ctx.drawImage(image,frame*84,row*84,84,84,-width/2,-62*size,width,width);
+      drawCatFrame(ctx,image,cat.shape,frame,row,-width/2,-62*size,width,width);
       ctx.restore();
     }
     function shadow(x,y,r){

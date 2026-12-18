@@ -98,6 +98,45 @@ const RingLevels = (() => {
     const level=cache.get(number);
     return {cols:level.cols,rows:level.rows,dirs:level.dirs.slice()};
   }
-  return {get,solve,exits};
+  // Sprite banks only. Leave the tutorial and both board-size changes clear.
+  const introductions = [
+    [5, 3],   // cream shorthair
+    [9, 5],   // fold
+    [13, 4],  // ragdoll
+    [17, 1],  // round
+    [21, 2],  // long
+    [25, 6],  // Siamese
+    [29, 7],  // bobtail
+  ];
+  function shapes(number, dirs) {
+    const result = dirs.map(() => 0);
+    // Prefer a clear side silhouette on debut. Stable ordering on restart.
+    const cells = dirs.map((_, i) => i);
+    let seed = Math.imul(number, 2654435761);
+    for (let i = cells.length - 1; i > 0; i--) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const j = seed % (i + 1);
+      [cells[i], cells[j]] = [cells[j], cells[i]];
+    }
+    for (const [first, shape] of introductions) {
+      if (number < first) break;
+      const count = Math.min(4, number - first + 1);
+      for (let j = 0; j < count && cells.length; j++) {
+        const side = first === number ? cells.findIndex(i => dirs[i] % 2) : -1;
+        const [cell] = cells.splice(Math.max(0, side), 1);
+        result[cell] = shape;
+      }
+    }
+    return result;
+  }
+  function coats(shapes) {
+    const seen = Array(8).fill(0);
+    const ordinary = [0, 2, 1, 3, 2, 0, 3, 1, 1, 3, 0, 2, 3, 1, 2, 0];
+    return shapes.map(shape => {
+      const n = seen[shape]++;
+      return shape ? n % 4 : ordinary[n % ordinary.length];
+    });
+  }
+  return {get,solve,exits,shapes,coats};
 })();
 if(typeof module!=='undefined')module.exports=RingLevels;
